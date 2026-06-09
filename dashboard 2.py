@@ -290,7 +290,7 @@ if sec.startswith("Executive"):
     fig.update_layout(**PLOTLY_BASE, height=330,
                       title=dict(text="Weekly New Cases by WHO Region", font=dict(color="#e8f0fa")),
                       yaxis_title="Weekly Cases")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
     insight_box("""<strong>Key observation:</strong> The EURO region and AMRO dominate the Omicron wave of
     Jan–Feb 2022 — dwarfing all previous waves — despite the most aggressive travel ban network ever deployed.
@@ -316,7 +316,7 @@ elif sec.startswith("Phase 1"):
                 unsafe_allow_html=True)
 
     fig_rt = go.Figure()
-    fig_rt.add_hrect(y0=1, y1=6, fillcolor="#e6394610", line_width=0)
+    fig_rt.add_hrect(y0=1, y1=6, fillcolor="rgba(230,57,70,0.06)", line_width=0)
     fig_rt.add_hline(y=1, line=dict(color="#e63946", width=1.5, dash="dash"),
                      annotation_text="Rt = 1", annotation_font=dict(size=9, color="#e63946"))
 
@@ -337,7 +337,7 @@ elif sec.startswith("Phase 1"):
     fig_rt.update_layout(**PLOTLY_BASE, height=400,
                          title=dict(text="Reproduction Number (Rt) by Hub — 2020", font=dict(color="#e8f0fa")),
                          yaxis_title="Rt")
-    st.plotly_chart(fig_rt, use_container_width=True)
+    st.plotly_chart(fig_rt, width='stretch')
 
     insight_box("""<strong>Finding:</strong> The March 2020 EU travel ban was imposed <em>after</em> Rt
     had already exceeded 2.0 in most European hubs. By the time borders closed, exponential community
@@ -362,7 +362,7 @@ elif sec.startswith("Phase 1"):
     fig_cases.update_layout(**PLOTLY_BASE, height=280,
                             title=dict(text="Weekly Rolling Cases — 2020", font=dict(color="#e8f0fa")),
                             yaxis_title="Rolling Weekly Cases")
-    st.plotly_chart(fig_cases, use_container_width=True)
+    st.plotly_chart(fig_cases, width='stretch')
 
 # ══════════════════════════════════════════════════════════════════════════════
 # PHASE 2 — VARIANT WAVES
@@ -378,7 +378,7 @@ elif sec.startswith("Phase 2"):
         mask = (hub_df["w"] >= start) & (hub_df["w"] <= end)
         d = hub_df[mask & hub_df["c"].isin(selected_hubs)]
         fig = go.Figure()
-        fig.add_hrect(y0=0, y1=1, fillcolor="#57c0a015", line_width=0)
+        fig.add_hrect(y0=0, y1=1, fillcolor="rgba(87,192,160,0.08)", line_width=0)
         fig.add_hline(y=1, line=dict(color="#e63946", width=1.5, dash="dash"),
                       annotation_text="Rt = 1", annotation_font=dict(size=8, color="#e63946"))
         rt_vals = {h: d[d["c"] == h]["rt"].max()
@@ -393,7 +393,7 @@ elif sec.startswith("Phase 2"):
                 fig.add_trace(go.Scatter(
                     x=hd["w"], y=hd["rt"], name=HUB_NAMES.get(h, h),
                     mode="lines", fill="tozeroy",
-                    fillcolor="#e6394612" if is_top else "#4cc9f008",
+                    fillcolor="rgba(230,57,70,0.07)" if is_top else "rgba(76,201,240,0.03)",
                     line=dict(color="#e63946" if is_top else COLORS[i % len(COLORS)],
                               width=2 if is_top else 1),
                     opacity=1 if is_top else 0.6,
@@ -408,11 +408,11 @@ elif sec.startswith("Phase 2"):
     with c1:
         st.plotly_chart(wave_rt_chart("2020-11-01","2021-03-31",
                                       "Alpha Wave (Nov 2020 – Mar 2021)","#f4a261"),
-                        use_container_width=True)
+                        width='stretch')
     with c2:
         st.plotly_chart(wave_rt_chart("2021-03-01","2021-10-31",
                                       "Delta Wave (Mar 2021 – Oct 2021)","#f4a261"),
-                        use_container_width=True)
+                        width='stretch')
 
     st.markdown('<div style="color:#e8f0fa;font-weight:600;font-size:14px;margin:12px 0 8px">Peak Cases Progression — Alpha → Delta → Omicron</div>',
                 unsafe_allow_html=True)
@@ -447,7 +447,7 @@ elif sec.startswith("Phase 2"):
                                        font=dict(color="#e8f0fa")),
                             yaxis_title="Peak Rolling Weekly Cases",
                             xaxis=dict(tickfont=dict(size=13, color="#c8d8ea"), gridcolor="#1e3a5f"))
-    st.plotly_chart(fig_slope, use_container_width=True)
+    st.plotly_chart(fig_slope, width='stretch')
 
     insight_box("""<strong>Finding:</strong> Omicron's peak dwarfs both Alpha and Delta by 3–10x in every
     major hub, despite Omicron-specific travel bans enacted in November 2021. Variant-targeted bans alone
@@ -489,7 +489,7 @@ elif sec.startswith("Phase 3"):
                       title=dict(text="Weekly Cases — Omicron Period (Oct 2021 – Apr 2022)",
                                  font=dict(color="#e8f0fa")),
                       yaxis_title="Rolling Weekly Cases")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
     # Propagation bar — days from ZA peak
     za_rows = p3[p3["c"] == "ZA"].sort_values("w").dropna(subset=["r7"])
@@ -530,13 +530,13 @@ elif sec.startswith("Phase 3"):
                               annotation_text="3 wks", annotation_font=dict(size=9, color="#e63946"))
             fig_lag.add_vline(x=42, line=dict(color="#f4a261", dash="dot", width=1),
                               annotation_text="6 wks", annotation_font=dict(size=9, color="#f4a261"))
-            fig_lag.update_layout(**PLOTLY_BASE,
+            fig_lag.update_layout(**{k:v for k,v in PLOTLY_BASE.items() if k != "margin"},
                                   height=max(220, len(lag_data) * 30 + 90),
                                   xaxis_title="Days from SA Peak", yaxis_title="",
                                   title=dict(text="Omicron Lag — Days After South Africa",
                                              font=dict(color="#e8f0fa")),
                                   margin=dict(l=120, r=30, t=45, b=45))
-            st.plotly_chart(fig_lag, use_container_width=True)
+            st.plotly_chart(fig_lag, width='stretch')
     elif "ZA" not in selected_hubs:
         st.info("Add ZA (South Africa) to your hub selection to see the propagation chart.")
 
@@ -567,7 +567,7 @@ elif sec.startswith("Phase 4"):
         x=glob_s["d"], y=glob_s["nc"],
         name="Weekly New Cases", mode="lines",
         line=dict(color="#4cc9f0", width=2),
-        fill="tozeroy", fillcolor="#4cc9f018",
+        fill="tozeroy", fillcolor="rgba(76,201,240,0.09)",
         hovertemplate="Cases: %{y:,.0f}<extra></extra>"
     ), secondary_y=False)
     fig_dual.add_trace(go.Scatter(
@@ -589,7 +589,7 @@ elif sec.startswith("Phase 4"):
                           gridcolor="#1e3a5f", title_font=dict(color="#4cc9f0"))
     fig_dual.update_yaxes(title_text="Case-Fatality Rate %", secondary_y=True,
                           gridcolor="#1e3a5f", title_font=dict(color="#f4a261"), showgrid=False)
-    st.plotly_chart(fig_dual, use_container_width=True)
+    st.plotly_chart(fig_dual, width='stretch')
 
     # Vaccination sparklines
     st.markdown('<div style="color:#e8f0fa;font-weight:600;font-size:14px;margin:20px 0 10px">Vaccination Coverage (%) — Major Travel Hubs</div>',
@@ -606,7 +606,7 @@ elif sec.startswith("Phase 4"):
         fig_mini = go.Figure(go.Scatter(
             x=hv["d"], y=hv["v"], mode="lines",
             line=dict(color="#4cc9f0", width=1.5),
-            fill="tozeroy", fillcolor="#4cc9f015"
+            fill="tozeroy", fillcolor="rgba(76,201,240,0.08)"
         ))
         fig_mini.update_layout(
             paper_bgcolor="#131c2e", plot_bgcolor="#131c2e",
@@ -622,7 +622,7 @@ elif sec.startswith("Phase 4"):
                 <span style="font-size:15px;font-weight:700;color:{pct_color}">{latest:.0f}%</span>
               </div>
             </div>""", unsafe_allow_html=True)
-            st.plotly_chart(fig_mini, use_container_width=True, key=f"vax_{h}")
+            st.plotly_chart(fig_mini, width='stretch', key=f"vax_{h}")
 
     insight_box("""<strong>Recommendation:</strong> The case-fatality rate fell <em>before</em> case counts
     declined, signalling vaccination had broken the cases-to-deaths link. This CFR decoupling — not a
@@ -693,7 +693,7 @@ elif sec.startswith("Correlation"):
             xaxis=dict(tickangle=-40, tickfont=dict(size=9)),
             yaxis=dict(tickfont=dict(size=9))
         )
-        st.plotly_chart(fig_hm, use_container_width=True)
+        st.plotly_chart(fig_hm, width='stretch')
 
         pairs = [(hubs[i], hubs[j], matrix[i, j])
                  for i in range(n) for j in range(i+1, n)
@@ -782,7 +782,7 @@ elif sec.startswith("Correlation"):
                 yaxis_title="Pearson r",
                 yaxis=dict(range=[0, 1.15], gridcolor="#1e3a5f")
             )
-            st.plotly_chart(fig_lag2, use_container_width=True)
+            st.plotly_chart(fig_lag2, width='stretch')
 
             if best["lag"] > 0:
                 insight_box(f"""<strong>Travel corridor signal:</strong>
